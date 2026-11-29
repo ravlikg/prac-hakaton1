@@ -1,13 +1,9 @@
-#ifndef INPUT_HPP
-#define INPUT_HPP
+#pragma once
 
 #include <iostream>
 #include <string>
 #include <cstdlib>
 #include "structures.hpp"
-
-namespace input {
-
     inline std::string ReadLine() {
         std::string line;
         if (!std::getline(std::cin, line)) {
@@ -169,6 +165,3 @@ namespace input {
         }
     }
 
-}  // namespace input
-
-#endif
