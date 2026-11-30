@@ -42,6 +42,16 @@ inline int findProduct(const Inventory &inv, const std::string &name){
     return -1;
 }
 
+inline void removeProduct(Inventory &inv, int index){
+    if(index < 0 || index >= inv.size){
+        return;
+    }
+    for(int i = index; i < inv.size - 1; i++){
+        inv.items[i] = inv.items[i + 1];
+    }
+    inv.size--;
+}
+
 inline void freeInventory(Inventory &inv){
     delete[] inv.items;
     inv.items = nullptr;

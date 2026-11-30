@@ -11,6 +11,7 @@
 #include "array.hpp"
 #include "stack.hpp"
 #include "F10_cancel_sale.hpp"
+#include "F7_delete_product.hpp"
 void PrintMenu();
 int main(void){
     bool running = true;
@@ -44,7 +45,7 @@ int main(void){
             handleChangePrice(inv);
             break;
         case 7:
-            // Ще нереалізовано
+            handleDeleteProduct(inv);
             break;
         case 8:
             menuReport(inv);
