@@ -5,11 +5,15 @@
 #include "F3_search.hpp"
 #include "F8_report.hpp"
 #include "array.hpp"
+#include "stack.hpp"
+#include "F10_cancel_sale.hpp"
 void PrintMenu();
 int main(void){
     bool running = true;
     Inventory inv;
     initInventory(inv);
+    SalesStack history;
+    initStack(history);
     std::cout << "Вітаємо у нашому Mini Shop Manager\n";
 
     while(running){
@@ -45,7 +49,7 @@ int main(void){
             // Ще нереалізовано
             break;
         case 10:
-            // Ще нереалізовано
+            handleCancelSale(inv, history);
             break;
         case 0:
             running = false;
@@ -56,6 +60,7 @@ int main(void){
         }
 
     }
+    freeStack(history);
     freeInventory(inv);
 
     return 0;
