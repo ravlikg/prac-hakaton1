@@ -3,7 +3,11 @@
 #include "F1_add_product.hpp"
 #include "F2_show_table.hpp"
 #include "F3_search.hpp"
+#include "F4_sell.hpp"
 #include "F8_report.hpp"
+#include "F9_discount.hpp"
+#include "F5_restock.hpp"
+#include "F6_change_price.hpp"
 #include "array.hpp"
 #include "stack.hpp"
 #include "F10_cancel_sale.hpp"
@@ -31,13 +35,13 @@ int main(void){
             menuSearch(inv);
             break;
         case 4:
-            // Ще нереалізовано
+            menuSell(inv,history);
             break;
         case 5:
-            // Ще нереалізовано
+            handleRestock(inv);
             break;
         case 6:
-            // Ще нереалізовано
+            handleChangePrice(inv);
             break;
         case 7:
             // Ще нереалізовано
@@ -46,7 +50,7 @@ int main(void){
             menuReport(inv);
             break;
         case 9:
-            // Ще нереалізовано
+            handleDiscountByCategory(inv);
             break;
         case 10:
             handleCancelSale(inv, history);
