@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <iomanip>
+#include <climits>
 #include "structures.hpp"
 #include "array.hpp"
 #include "stack.hpp"
@@ -21,6 +22,11 @@ inline void handleCancelSale(Inventory &inv, SalesStack &history){
         // товар могли видалити через Ф7 - повертати нікуди
         std::cout << "Продаж видалено з історії, але товару \"" << s.productName
                   << "\" вже немає на складі, кількість не повернуто.\n";
+        return;
+    }
+
+    if(inv.items[idx].quantity > INT_MAX - s.quantity){
+        std::cout << "Помилка: кількість товару на складі перевищить максимум.\n";
         return;
     }
 

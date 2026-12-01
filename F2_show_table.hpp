@@ -2,9 +2,23 @@
 
 #include <iostream>
 #include <iomanip>
+#include <sstream>
 #include <string>
 #include "structures.hpp"
 #include "array.hpp"
+#include "input.hpp"
+
+inline void printPadLeft(const std::string& text, int width) {
+    size_t len = utf8Length(text);
+    int pad = (static_cast<size_t>(width) > len) ? (width - static_cast<int>(len)) : 0;
+    std::cout << text << std::string(pad, ' ');
+}
+
+inline void printPadRight(const std::string& text, int width) {
+    size_t len = utf8Length(text);
+    int pad = (static_cast<size_t>(width) > len) ? (width - static_cast<int>(len)) : 0;
+    std::cout << std::string(pad, ' ') << text;
+}
 
 // таблиця
 inline void handleShowTable(const Inventory& inv) {
@@ -21,28 +35,28 @@ inline void handleShowTable(const Inventory& inv) {
     const int totalWidth = wNum + wName + wCat + wPrice + wQty;
 
     std::cout << std::string(totalWidth, '-') << "\n";
-    std::cout << std::left
-              << std::setw(wNum) << "№"
-              << std::setw(wName) << "Назва"
-              << std::setw(wCat) << "Категорія"
-              << std::right
-              << std::setw(wPrice) << "Ціна (грн)"
-              << std::setw(wQty) << "К-сть" << "\n";
-    std::cout << std::string(totalWidth, '-') << "\n";
+    printPadLeft("№", wNum);
+    printPadLeft("Назва", wName);
+    printPadLeft("Категорія", wCat);
+    printPadRight("Ціна (грн)", wPrice);
+    printPadRight("К-сть", wQty);
+    std::cout << "\n" << std::string(totalWidth, '-') << "\n";
 
     for (int i = 0; i < inv.size; ++i) {
         std::string displayName = inv.items[i].name;
-        if (displayName.size() >= static_cast<size_t>(wName)) {
-            displayName = displayName.substr(0, wName - 4) + "...";
+        if (utf8Length(displayName) >= static_cast<size_t>(wName)) {
+            displayName = utf8Truncate(displayName, wName - 4) + "...";
         }
 
-        std::cout << std::left
-                  << std::setw(wNum) << (i + 1)
-                  << std::setw(wName) << displayName
-                  << std::setw(wCat) << categoryToString(inv.items[i].category)
-                  << std::right << std::fixed << std::setprecision(2)
-                  << std::setw(wPrice) << inv.items[i].price
-                  << std::setw(wQty) << inv.items[i].quantity << "\n";
+        std::ostringstream priceOut;
+        priceOut << std::fixed << std::setprecision(2) << inv.items[i].price;
+
+        printPadLeft(std::to_string(i + 1), wNum);
+        printPadLeft(displayName, wName);
+        printPadLeft(categoryToString(inv.items[i].category), wCat);
+        printPadRight(priceOut.str(), wPrice);
+        printPadRight(std::to_string(inv.items[i].quantity), wQty);
+        std::cout << "\n";
     }
 
     std::cout << std::string(totalWidth, '-') << std::endl;

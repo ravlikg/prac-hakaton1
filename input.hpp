@@ -2,17 +2,42 @@
 
 #include <iostream>
 #include <string>
-#include <cstdlib>
 #include "structures.hpp"
-    inline std::string ReadLine() {
-        std::string line;
-        if (!std::getline(std::cin, line)) {
-            std::cout <<std::endl<< "Ввід завершено. Вихід." << std::endl;
-            std::exit(0);
+
+struct EofExit {};
+
+inline size_t utf8Length(const std::string& s) {
+    size_t count = 0;
+    for (size_t i = 0; i < s.size(); ++i) {
+        if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80) {
+            ++count;
         }
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        return line;
     }
+    return count;
+}
+
+inline std::string utf8Truncate(const std::string& s, size_t maxChars) {
+    size_t chars = 0;
+    size_t i = 0;
+    while (i < s.size()) {
+        if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80) {
+            if (chars == maxChars) break;
+            ++chars;
+        }
+        ++i;
+    }
+    return s.substr(0, i);
+}
+
+inline std::string ReadLine() {
+    std::string line;
+    if (!std::getline(std::cin, line)) {
+        std::cout << std::endl << "Ввід завершено. Вихід." << std::endl;
+        throw EofExit{};
+    }
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    return line;
+}
 
     inline std::string trim(const std::string& s) {
         size_t b = 0, e = s.size();
@@ -23,8 +48,28 @@
 
     inline std::string lower(std::string s) {
         for (size_t i = 0; i < s.size(); i++) {
-            if (s[i] >= 'A' && s[i] <= 'Z') {
-                s[i] = (s[i] - 'A' + 'a');
+            unsigned char c = static_cast<unsigned char>(s[i]);
+            if (c >= 'A' && c <= 'Z') {
+                s[i] = static_cast<char>(c - 'A' + 'a');
+            } else if (i + 1 < s.size()) {
+                unsigned char c2 = static_cast<unsigned char>(s[i + 1]);
+                if (c == 0xD0) {
+                    if (c2 >= 0x90 && c2 <= 0x9F) {
+                        s[i + 1] = static_cast<char>(c2 + 0x20); // А-П -> а-п
+                        ++i;
+                    } else if (c2 >= 0xA0 && c2 <= 0xAF) {
+                        s[i] = static_cast<char>(0xD1);
+                        s[i + 1] = static_cast<char>(c2 - 0x20); // Р-Я -> р-я
+                        ++i;
+                    } else if (c2 == 0x81 || c2 == 0x84 || c2 == 0x86 || c2 == 0x87) {
+                        s[i] = static_cast<char>(0xD1);
+                        s[i + 1] = static_cast<char>(c2 + 0x10); // Ё, Є, І, Ї
+                        ++i;
+                    }
+                } else if (c == 0xD2 && c2 == 0x90) {
+                    s[i + 1] = static_cast<char>(0x91); // Ґ -> ґ
+                    ++i;
+                }
             }
         }
         return s;
@@ -96,9 +141,9 @@
                 }
                 else if (c >= '0' && c <= '9') {
                     if (!separated) {
+                        if (DigitsCount >= 9) { ok = false; break; }
                         digits = digits * 10 + (c - '0');
                         DigitsCount++;
-                        if (DigitsCount > 9) { ok = false; break; }
                     }
                     else {
                         if (FracCount >= 2) { ok = false; break; }
@@ -133,13 +178,13 @@
                 std::cout << "Помилка: назва не може бути порожньою" << std::endl;
                 continue;
             }
-            if (s.size() > 50) {
+            if (utf8Length(s) > 50) {
                 std::cout << "Помилка: назва задовга (максимум 50 символів)" << std::endl;
                 continue;
             }
             bool bad = false;
             for (size_t i = 0; i < s.size(); ++i) {
-                char c = (s[i]);
+                unsigned char c = static_cast<unsigned char>(s[i]);
                 if (c < 32 || c == 127) { bad = true; break; }
             }
             if (bad) {

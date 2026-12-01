@@ -21,49 +21,52 @@ int main(void){
     initStack(history);
     std::cout << "Вітаємо у нашому Mini Shop Manager\n";
 
-    while(running){
-        PrintMenu();
-        int choice = ReadInt("Ваш вибір: ", 0,10);
-        switch (choice)
-        {
-        case 1:
-            handleAddProduct(inv);
-            break;
-        case 2:
-            handleShowTable(inv);
-            break;
-        case 3:
-            menuSearch(inv);
-            break;
-        case 4:
-            menuSell(inv,history);
-            break;
-        case 5:
-            handleRestock(inv);
-            break;
-        case 6:
-            handleChangePrice(inv);
-            break;
-        case 7:
-            handleDeleteProduct(inv);
-            break;
-        case 8:
-            menuReport(inv);
-            break;
-        case 9:
-            handleDiscountByCategory(inv);
-            break;
-        case 10:
-            handleCancelSale(inv, history);
-            break;
-        case 0:
-            running = false;
-            break;
-        default:
-            std::cout << "Помилка: Ви ввели невірний пункт меню. Пункта " << choice << " не існує, спробуйте ще раз!" << std::endl;
-            break;
-        }
+    try {
+        while(running){
+            PrintMenu();
+            int choice = ReadInt("Ваш вибір: ", 0,10);
+            switch (choice)
+            {
+            case 1:
+                handleAddProduct(inv);
+                break;
+            case 2:
+                handleShowTable(inv);
+                break;
+            case 3:
+                menuSearch(inv);
+                break;
+            case 4:
+                menuSell(inv,history);
+                break;
+            case 5:
+                handleRestock(inv);
+                break;
+            case 6:
+                handleChangePrice(inv);
+                break;
+            case 7:
+                handleDeleteProduct(inv);
+                break;
+            case 8:
+                menuReport(inv);
+                break;
+            case 9:
+                handleDiscountByCategory(inv);
+                break;
+            case 10:
+                handleCancelSale(inv, history);
+                break;
+            case 0:
+                running = false;
+                break;
+            default:
+                std::cout << "Помилка: Ви ввели невірний пункт меню. Пункта " << choice << " не існує, спробуйте ще раз!" << std::endl;
+                break;
+            }
 
+        }
+    } catch (const EofExit&) {
     }
     freeStack(history);
     freeInventory(inv);

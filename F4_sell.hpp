@@ -44,6 +44,10 @@ inline bool sellProduct(Inventory &inv, SalesStack &history, const std::string &
 
 // пункт меню "Продаж"
 inline void menuSell(Inventory &inv, SalesStack &history){
+    if(inv.size == 0){
+        std::cout << "Склад порожній: продавати нічого.\n";
+        return;
+    }
     std::string name = ReadName("Назва товару: ");
     if(findProduct(inv, name) < 0){
         std::cout << "Відмова: товар \"" << name << "\" не знайдено.\n";
